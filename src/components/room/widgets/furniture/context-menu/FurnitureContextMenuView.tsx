@@ -1,6 +1,6 @@
 import { ContextMenuEnum, CustomUserNotificationMessageEvent, GetSessionDataManager, RoomObjectCategory } from '@volt/renderer';
 import { CSSProperties, FC } from 'react';
-import { CatalogPageName, GetGroupInformation, LocalizeText } from '../../../../../api';
+import { AvatarInfoUtilities, CatalogPageName, GetGroupInformation, LocalizeText } from '../../../../../api';
 import {
     EFFECTBOX_OPEN,
     GROUP_FURNITURE,
@@ -14,6 +14,7 @@ import {
 import { ContextMenuHeaderView } from '../../context-menu/ContextMenuHeaderView';
 import { ContextMenuListItemView } from '../../context-menu/ContextMenuListItemView';
 import { ContextMenuView } from '../../context-menu/ContextMenuView';
+import { WiredContextMenuContents } from '../../context-menu/WiredContextMenuContents';
 import { FurnitureMysteryBoxOpenDialogView } from '../FurnitureMysteryBoxOpenDialogView';
 import { FurnitureMysteryTrophyOpenDialogView } from '../FurnitureMysteryTrophyOpenDialogView';
 import { EffectBoxConfirmView } from './EffectBoxConfirmView';
@@ -32,7 +33,10 @@ export const FurnitureContextMenuView: FC<{}> = (props) => {
         groupData = null,
         isGroupMember = false,
         objectOwnerId = -1,
-        mysteryBoxOwnerId = -1
+        mysteryBoxOwnerId = -1,
+        wiredMenu = null,
+        closeWiredMenu = null,
+        clickWiredMenu = null
     } = useFurnitureContextMenuWidget();
     const { simpleAlert = null } = useNotification();
 
@@ -116,6 +120,8 @@ export const FurnitureContextMenuView: FC<{}> = (props) => {
     // GuildFurnitureContextMenuView clears ContextInfoView's fade flag (var_231), so the group furniture menu stays until it is closed; the other menus fade after 3000ms.
     const isGuildMenu = mode === GROUP_FURNITURE && !!groupData;
     const buttonCount = isGuildMenu ? 1 + Number(!isGroupMember) + Number(groupData.guildHasReadableForum) : 1;
+    const wiredMenuObjectId = Math.abs(wiredMenu?.furniId ?? 0);
+    const wiredMenuCategory = wiredMenu?.furniId < 0 ? RoomObjectCategory.WALL : RoomObjectCategory.FLOOR;
 
     return (
         <>
@@ -124,6 +130,22 @@ export const FurnitureContextMenuView: FC<{}> = (props) => {
             {confirmMode === EFFECTBOX_OPEN && <EffectBoxConfirmView objectId={confirmingObjectId} onClose={closeConfirm} />}
             {confirmMode === MYSTERYTROPHY_OPEN_DIALOG && <FurnitureMysteryTrophyOpenDialogView objectId={confirmingObjectId} onClose={closeConfirm} />}
             <FurnitureMysteryBoxOpenDialogView ownerId={mysteryBoxOwnerId} />
+            {wiredMenu && (
+                <ContextMenuView
+                    anchorOffsets={{ user: -4, other: -4 }}
+                    category={wiredMenuCategory}
+                    classNames={['volt-wired-context-menu']}
+                    freezePositionOnHover={true}
+                    objectId={wiredMenuObjectId}
+                    onClose={closeWiredMenu}
+                >
+                    <WiredContextMenuContents
+                        items={wiredMenu.menu}
+                        title={AvatarInfoUtilities.getObjectName(wiredMenuObjectId, wiredMenuCategory)?.name ?? ''}
+                        onClick={clickWiredMenu}
+                    />
+                </ContextMenuView>
+            )}
             {objectId >= 0 && mode && (
                 <ContextMenuView
                     category={RoomObjectCategory.FLOOR}
