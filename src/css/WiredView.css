@@ -2905,7 +2905,7 @@
     padding-bottom: 4px;
 }
 
-.volt-wired__option-cell:has(> .volt-wired__option.is-last) {
+.volt-wired__option-cell:has(> div > .volt-wired__option.is-last) {
     min-height: 0;
     padding-bottom: 0;
 }
@@ -3582,6 +3582,24 @@
 }
 
 .volt-wired__condition-form-row > :first-child {
+    flex: 1;
+    min-width: 0;
+}
+
+/* wf_trg_ui_input: one dropdown and a remove button a row. */
+.volt-wired-ui-inputs {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.volt-wired-ui-input-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.volt-wired-ui-input-select {
     flex: 1;
     min-width: 0;
 }
