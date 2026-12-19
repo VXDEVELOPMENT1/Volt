@@ -43,7 +43,7 @@ export const NativeNotificationBubbleView: FC<NativeNotificationBubbleViewProps>
                         />
                     </div>
                 ) : (
-                    <div className="volt-native-bubble-text" dangerouslySetInnerHTML={{ __html: messageMarkup }} onClick={onClickChat} />
+                    <div className="volt-native-bubble-text" dangerouslySetInnerHTML={{ __html: messageMarkup }} onClick={onClickChat} onAuxClick={onClickChat} />
                 )}
             </div>
         </div>

@@ -8,6 +8,7 @@ import {
     HabboWebTools,
     LegacyExternalInterface,
     LoadGameUrlEvent,
+    UserInfoEvent,
     VoltEventType,
     VoltLogger
 } from '@volt/renderer';
@@ -28,6 +29,7 @@ import {
     ClearStoredChatHistory,
     getConnectionFailureAction,
     getDisconnectReasonKey,
+    RemoveAccountLocalStorage,
     shouldClearLoginAfterDisconnect,
     useConnectionState,
     useDevicePixelRatio,
@@ -146,6 +148,9 @@ export const App: FC<{}> = (props) => {
 
         LegacyExternalInterface.callGame('showGame', parser.url);
     });
+
+    // The connect window removes other accounts' explorer keys only when it opens, so remove them at every login too.
+    useMessageEvent<UserInfoEvent>(UserInfoEvent, (event) => RemoveAccountLocalStorage([REMEMBERED_KEYS_STORAGE_KEY], event.getParser().userInfo.userId));
 
     useEffect(() => {
         syncViewportCssVars();

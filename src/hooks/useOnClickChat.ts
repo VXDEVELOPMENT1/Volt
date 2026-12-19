@@ -1,11 +1,14 @@
 import { registerSharedHook, useSharedHook } from '@/state/useSharedHook';
-import { isSafeExternalUrl, LocalizeText, OpenUrl } from '../api';
+import { isSafeExternalUrl, LocalizeText, localizeWithFallback, OpenUrl } from '../api';
 import { useNotification } from './notification';
 
 const useOnClickChatState = () => {
     const { showConfirm = null } = useNotification();
 
+    // Also used for `auxclick`. Only the middle button opens a link there; the right button opens the browser menu.
     const onClickChat = (event: React.MouseEvent<HTMLElement>) => {
+        if (event.button > 1) return;
+
         const link = event.target instanceof Element ? event.target.closest('a') : null;
 
         if (!link?.href) return;
@@ -20,7 +23,7 @@ const useOnClickChatState = () => {
         if (!isSafeExternalUrl(url)) return;
 
         showConfirm(
-            LocalizeText('chat.confirm.openurl', ['url'], [url]),
+            localizeWithFallback('chat.confirm.openurl', `Do you want to open this link? ${url}`, ['url'], [url]),
             () => {
                 OpenUrl(url);
             },
