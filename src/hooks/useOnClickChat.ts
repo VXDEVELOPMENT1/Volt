@@ -6,12 +6,14 @@ const useOnClickChatState = () => {
     const { showConfirm = null } = useNotification();
 
     const onClickChat = (event: React.MouseEvent<HTMLElement>) => {
-        if (!(event.target instanceof HTMLAnchorElement) || !event.target.href) return;
+        const link = event.target instanceof Element ? event.target.closest('a') : null;
+
+        if (!link?.href) return;
 
         event.stopPropagation();
         event.preventDefault();
 
-        const url = event.target.href;
+        const url = link.href;
 
         // Never open a URL that came from chat unless it is a plain web link —
         // a javascript:/data: href would otherwise run in our origin.
