@@ -19,7 +19,7 @@ export const NativeMotdView: FC<{ title: string; messages: string[]; onClose: ()
             <div className="volt-native-motd-border">
                 <FriendsDialogBorderView width={420} height={160} />
             </div>
-            <div className="volt-native-motd-list" onClick={onClickChat}>
+            <div className="volt-native-motd-list" onClick={onClickChat} onAuxClick={onClickChat}>
                 {messages.map((message, index) => (
                     <div key={index} className="volt-native-motd-item" dangerouslySetInnerHTML={{ __html: SanitizeHtml(message.replace(/\r\n|\r|\n/g, '<br />')) }} />
                 ))}

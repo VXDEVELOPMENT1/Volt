@@ -40,7 +40,7 @@ export const NativeNotificationPopupView: FC<NativeNotificationPopupViewProps> =
                 <div className="volt-native-popup-list" data-volt-part="window-content">
                     {hasImage && <img alt="" className="volt-native-popup-illustration" src={imageUrl} onError={() => setImageFailed(true)} />}
                     <div className="volt-native-popup-column">
-                        <div className="volt-native-popup-message" dangerouslySetInnerHTML={{ __html: SanitizeHtml(message.replace(/\r\n|\r|\n/g, '<br />')) }} onClick={onClickChat} />
+                        <div className="volt-native-popup-message" dangerouslySetInnerHTML={{ __html: SanitizeHtml(message.replace(/\r\n|\r|\n/g, '<br />')) }} onClick={onClickChat} onAuxClick={onClickChat} />
                         {!!linkUrl && !isEvent && (
                             <button className="volt-native-link" type="button" onClick={() => openNativeNotificationLink(linkUrl)}>
                                 {linkCaption}
