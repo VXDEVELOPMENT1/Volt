@@ -1,5 +1,5 @@
 import { registerSharedHook, useSharedHook } from '@/state/useSharedHook';
-import { isSafeExternalUrl, LocalizeText, OpenUrl } from '../api';
+import { isSafeExternalUrl, LocalizeText, localizeWithFallback, OpenUrl } from '../api';
 import { useNotification } from './notification';
 
 const useOnClickChatState = () => {
@@ -23,7 +23,7 @@ const useOnClickChatState = () => {
         if (!isSafeExternalUrl(url)) return;
 
         showConfirm(
-            LocalizeText('chat.confirm.openurl', ['url'], [url]),
+            localizeWithFallback('chat.confirm.openurl', `Do you want to open this link? ${url}`, ['url'], [url]),
             () => {
                 OpenUrl(url);
             },
