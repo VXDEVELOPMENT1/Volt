@@ -313,7 +313,8 @@ export const WiredUiKeyboardView: FC<WiredUiKeyboardViewProps> = ({ window: data
     };
 
     const onShow = useEffectEvent(() => {
-        if (!hasTextFocus()) captureKeyboard();
+        // Never take the keys from a field the player types in. The hidden field of another keyboard window is not one.
+        if (!hasTextFocus() || document.activeElement?.classList.contains('volt-wui-keyboard-focus')) captureKeyboard();
         resetHeldKeys();
     });
 
