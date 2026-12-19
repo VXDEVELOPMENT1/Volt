@@ -3,6 +3,7 @@ import keyboardBackground from '../../../assets/images/wired-ui/keyboard-backgro
 import keyboardIcon from '../../../assets/images/wired-ui/dialog-icon-keyboard.png';
 import transparencyIcon from '../../../assets/images/wired-ui/dialog-icon-transparency.png';
 import {
+    hasTextFocus,
     isWiredUiArrowKey,
     LocalizeText,
     WIRED_UI_ARROW_KEYS,
@@ -312,7 +313,7 @@ export const WiredUiKeyboardView: FC<WiredUiKeyboardViewProps> = ({ window: data
     };
 
     const onShow = useEffectEvent(() => {
-        captureKeyboard();
+        if (!hasTextFocus()) captureKeyboard();
         resetHeldKeys();
     });
 
