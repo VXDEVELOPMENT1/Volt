@@ -7,11 +7,12 @@
  * Saves intParams (19), variableIds (12, '0' is null) and stringParam (17 TAB-joined fields) through api/wired/WiredVariableLeaderboard.ts.
  */
 import { WiredEditorContext } from '@volt/renderer';
-import { FC, ReactNode, useMemo, useState } from 'react';
+import { FC, ReactNode, useEffect, useMemo, useState } from 'react';
 import { createNativeVariableToken, getNativeVariableId, localizeWithFallback, WiredFurniType } from '../../../../api';
 import {
     canonicalVariableLeaderboardId,
     createUnpublishedVariableLeaderboardConfig,
+    createVariableLeaderboardDraftDescriptor,
     decodeVariableLeaderboardConfig,
     defaultVariableLeaderboardColumnLabel,
     defaultVariableLeaderboardWidth,
@@ -39,6 +40,7 @@ import {
     VariableLeaderboardConfigError
 } from '../../../../api/wired/WiredVariableLeaderboard';
 import { useWired } from '../../../../hooks';
+import { useVariableLeaderboardEditStore } from '../../../../state';
 import { WiredDropdown } from '../WiredDropdown';
 import { WiredNumberInput } from '../WiredNumberInput';
 import { WiredCheckboxGroup, WiredCheckboxOption } from '../WiredOptions';
@@ -211,6 +213,19 @@ export const WiredExtraVariableLeaderboardView: FC<{}> = () => {
 
     const update = (patch: Partial<IVariableLeaderboardConfig>) =>
         patchEdit((current) => ({ ...current, config: { ...(current.config ?? base.config), ...patch }, error: null }));
+
+    // While the editor is open the board in the room shows these settings and can be dragged (onEditInitialized, configChanged, onEditEnd).
+    const setLeaderboardEdit = useVariableLeaderboardEditStore((state) => state.setEdit);
+    const editingLocation = !!context && !invalid;
+
+    useEffect(() => {
+        if (!editingLocation) return;
+
+        setLeaderboardEdit({ descriptor: createVariableLeaderboardDraftDescriptor(resolvedConfig, context), moveTo: (location) => update({ location }) });
+
+        return () => setLeaderboardEdit(null);
+        // update reads only trigger and base, which are listed.
+    }, [editingLocation, resolvedConfig, context, trigger, base, setLeaderboardEdit]);
 
     const setFilterEnabled = (enabled: boolean) => {
         patchEdit((current) => ({ ...current, filterOpen: enabled || filterOpen }));
@@ -486,6 +501,17 @@ export const WiredExtraVariableLeaderboardView: FC<{}> = () => {
             </CollapsibleSection>
 
             <WiredSection title={localizeWithFallback('wiredfurni.params.variable_leaderboard.section.location', 'Leaderboard location')}>
+                <WiredText
+                    text={
+                        !editingLocation
+                            ? localizeWithFallback('wiredfurni.params.variable_leaderboard.location.unavailable', 'The leaderboard preview is unavailable.')
+                            : context.overlayInstanceId > 0
+                              ? localizeWithFallback('wiredfurni.params.variable_leaderboard.location.drag_published', 'Drag this leaderboard in the room to change its location.')
+                              : localizeWithFallback('wiredfurni.params.variable_leaderboard.location.drag_status', 'Drag the dummy leaderboard in the room to choose its location.')
+                    }
+                    wrap={true}
+                    soft={true}
+                />
                 <div className="volt-wired-leaderboard__location" style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
                     <WiredText text={localizeWithFallback('wiredfurni.params.variable_leaderboard.location.tile', 'Tile:')} />
                     <WiredNumberInput width={32} min={INT32.min} max={INT32.max} value={config.location.tileX} onChange={(tileX) => update({ location: { ...config.location, tileX } })} />
