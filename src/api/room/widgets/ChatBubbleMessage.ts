@@ -1,4 +1,5 @@
 import type { ChatTextSize } from '../../../components/room/widgets/chat-input/chatTextSize';
+import type { IUserDecoration } from '../../../state/userDecorationsStore';
 
 export class ChatBubbleMessage {
     public static BUBBLE_COUNTER: number = 0;
@@ -20,6 +21,7 @@ export class ChatBubbleMessage {
     // changing the setting never resizes bubbles already on screen.
     public textSize: ChatTextSize = null;
     public imageScale: number = 1;
+    public decoration: IUserDecoration = null;
 
     private _top: number = 0;
     private _left: number = 0;

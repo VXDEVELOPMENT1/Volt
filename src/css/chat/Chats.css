@@ -1520,6 +1520,14 @@
     color: inherit;
 }
 
+.bubble-container .chat-content .username .chat-name-icon {
+    display: inline-block;
+    max-height: 16px;
+    margin-right: 2px;
+    vertical-align: middle;
+    image-rendering: pixelated;
+}
+
 /* Whispers: the whole TextField at alpha 0.6 inside <i> (PooledChatBubble.as:156-166). */
 .bubble-container.native-room-bubble .air-chat-bubble.native-whisper:not(.air-native-text) .chat-content {
     opacity: 0.6;

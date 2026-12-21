@@ -25,6 +25,7 @@ import homeIcon from '../../../../../assets/images/infostand/home-icon.png';
 import pencilIcon from '../../../../../assets/images/infostand/pencil-icon.png';
 import { Column, Flex, LayoutAvatarImageView, LayoutBadgeImageView, Text, UserIdentityView } from '../../../../../common';
 import { useMessageEvent, useVoltEvent, useRoom } from '../../../../../hooks';
+import { useUserDecorationsStore } from '../../../../../state/userDecorationsStore';
 import { InfoStandAvatarView } from './InfoStandAvatarView';
 import { InfoStandBadgeSlotView } from './InfoStandBadgeSlotView';
 import { InfoStandWidgetUserRelationshipsView } from './InfoStandWidgetUserRelationshipsView';
@@ -43,6 +44,7 @@ interface InfoStandWidgetUserViewProps {
 
 export const InfoStandWidgetUserView: FC<InfoStandWidgetUserViewProps> = (props) => {
     const { avatarInfo = null, setAvatarInfo = null, onClose = null, onMore = null } = props;
+    const cover = useUserDecorationsStore((state) => (avatarInfo ? state.decorations[avatarInfo.webID]?.cover : null) || null);
     const isTouch = IsTouchLayout(useVoltLayout());
     const [motto, setMotto] = useState<string>(null);
     const [isEditingMotto, setIsEditingMotto] = useState(false);
@@ -236,7 +238,8 @@ export const InfoStandWidgetUserView: FC<InfoStandWidgetUserViewProps> = (props)
                 </div>
                 <div className="volt-infostand__rule" />
                 <div className="volt-infostand__figure-row">
-                    <div className="volt-infostand__avatar-well" onClick={handleProfileClick}>
+                    <div className={cover ? 'volt-infostand__avatar-well has-cover' : 'volt-infostand__avatar-well'} onClick={handleProfileClick}>
+                        {cover && <img alt="" className="volt-infostand__cover" src={cover} />}
                         <InfoStandAvatarView direction={4} figure={avatarInfo.figure} top={24} left={17} />
                     </div>
                     <div className="volt-infostand__badges">

@@ -29,6 +29,7 @@ import {
 import { AIR_CHAT_BUBBLE_STYLES } from '../../../components/room/widgets/chat/airChatStyles';
 import { captureNativeChatCreation } from '../../../components/room/widgets/chat/nativeChatScroller';
 import { getChatTextSize } from '../../../components/room/widgets/chat-input/chatTextSize';
+import { GetUserDecoration } from '../../../state/userDecorationsStore';
 import { useChatHistory } from './../../chat-history';
 import { useMessageEvent, useVoltEvent } from '../../events';
 import { useChatPreferences } from '../../useChatPreferences';
@@ -232,7 +233,10 @@ const useChatWidgetState = () => {
             imageUrl,
             color
         );
-        if (userType === RoomObjectType.USER) chatMessage.imageScale = 2;
+        if (userType === RoomObjectType.USER) {
+            chatMessage.imageScale = 2;
+            chatMessage.decoration = GetUserDecoration(userData.webID);
+        }
         chatMessage.textSize = getChatTextSize(chatFontScale);
         captureNativeChatCreation(chatMessage, chatSettings.mode);
         // The renderer adds bubbleWidthOverride to the chat event in Volt-Renderer#212; until that

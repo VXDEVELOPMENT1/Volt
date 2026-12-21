@@ -1,6 +1,7 @@
 import { GetRoomEngine, RoomChatSettings, RoomObjectCategory } from '@volt/renderer';
 import { CSSProperties, FC, memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ChatBubbleMessage, GetConfigurationValue, SanitizeChatHtml } from '../../../../api';
+import type { IUserDecoration } from '../../../../state/userDecorationsStore';
 import { useOnClickChat } from '../../../../hooks';
 import { useSessionInfo } from '../../../../hooks/session/useSessionInfo';
 import { ChatTextSize, getChatFontScale, getChatTextSize } from '../chat-input/chatTextSize';
@@ -37,6 +38,17 @@ const countTextLines = (element: HTMLElement, lineHeight: number): number => {
     for (let index = 1; index < tops.length; index++) if (tops[index] - tops[index - 1] > lineHeight / 2) lines++;
 
     return Math.max(1, lines);
+};
+
+const ChatUsernameView: FC<{ username: string; decoration: IUserDecoration }> = ({ username, decoration }) => {
+    if (!decoration || !(decoration.nameClass || decoration.nameIcon)) return <b className="username">{username}: </b>;
+
+    return (
+        <b className="username">
+            {decoration.nameIcon && <img alt="" className="chat-name-icon" src={decoration.nameIcon} />}
+            <span className={decoration.nameClass || undefined}>{username}</span>:{' '}
+        </b>
+    );
 };
 
 interface ChatWidgetMessageViewProps {
@@ -190,7 +202,10 @@ const ChatWidgetMessageViewComponent: FC<ChatWidgetMessageViewProps> = ({
     const messageClassName = `message [overflow-wrap:anywhere] break-words${chat.type === 2 ? ' font-bold' : ''}`;
     const maxBubbleWidth = layout === 'history' ? 335 : bubbleWidth === RoomChatSettings.CHAT_BUBBLE_WIDTH_THIN ? 240 : bubbleWidth === RoomChatSettings.CHAT_BUBBLE_WIDTH_WIDE ? 2000 : 350;
     // style_normal's tint mask ends before the 2px TextField gutter; shirt colour cannot alter the text surface.
-    const nativeTextEnabled = (chat.styleId === 0 || (airStyle?.notification && anonymous)) && fontScale === 1;
+    const decoration = anonymous ? null : chat.decoration;
+    const decorated = !!decoration && !!(decoration.nameClass || decoration.textClass || decoration.nameIcon);
+    const decoratedMessageClassName = decoration?.textClass ? `${messageClassName} ${decoration.textClass}` : messageClassName;
+    const nativeTextEnabled = (chat.styleId === 0 || (airStyle?.notification && anonymous)) && fontScale === 1 && !decorated;
     const unlimitedHeight = getNativeChatGeometry(chat.styleId).unlimitedHeight;
 
     if (airStyle) {
@@ -291,8 +306,8 @@ const ChatWidgetMessageViewComponent: FC<ChatWidgetMessageViewProps> = ({
                         )}
                         {!nativeTextEnabled && (
                             <span className="chat-text">
-                                {!anonymous && !chat.hideUsername && <b className="username">{chat.username}: </b>}
-                                <span className={messageClassName} dangerouslySetInnerHTML={{ __html: formattedText }} onClick={onClickChat} />
+                                {!anonymous && !chat.hideUsername && <ChatUsernameView username={chat.username} decoration={decoration} />}
+                                <span className={decoratedMessageClassName} dangerouslySetInnerHTML={{ __html: formattedText }} onClick={onClickChat} />
                             </span>
                         )}
                     </div>
@@ -339,8 +354,8 @@ const ChatWidgetMessageViewComponent: FC<ChatWidgetMessageViewProps> = ({
                 <div className="chat-content" style={layout === 'history' && !getNativeChatGeometry(chat.styleId).unlimitedHeight
                     ? { maxHeight: Math.trunc(108 * fontScale), overflow: 'hidden' }
                     : undefined}>
-                    {!anonymous && !chat.hideUsername && <b className="username">{chat.username}: </b>}
-                    <span className={messageClassName} dangerouslySetInnerHTML={{ __html: formattedText }} onClick={onClickChat} />
+                    {!anonymous && !chat.hideUsername && <ChatUsernameView username={chat.username} decoration={decoration} />}
+                    <span className={decoratedMessageClassName} dangerouslySetInnerHTML={{ __html: formattedText }} onClick={onClickChat} />
                 </div>
                 {showPointer && !anonymous && (
                     <div
