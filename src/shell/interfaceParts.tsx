@@ -38,7 +38,7 @@ import { RoomView } from '../components/room/RoomView';
 import { HabbiconHubView } from '../components/room/widgets/chat-input/HabbiconHubView';
 import { ToolbarView } from '../components/toolbar/ToolbarView';
 import { TraxEditorView } from '../components/trax-editor/TraxEditorView';
-import { UserProfileView } from '../components/user-profile/UserProfileView';
+import { BannerProfileView } from '../components/user-profile/banner/BannerProfileView';
 import { UserSettingsView } from '../components/user-settings/UserSettingsView';
 import { VaultView } from '../components/vault/VaultView';
 import { VariablesExplorerView } from '../components/variables-explorer/VariablesExplorerView';
@@ -83,7 +83,7 @@ export const VOLT_PARTS: { readonly [Id in PartId]: ComponentType<PartProps[Id]>
     'core.quest-completed': QuestCompletedView,
     'core.daily-tasks': DailyTasksView,
     'core.reward-track': RewardTrackView,
-    'core.user-profile': UserProfileView,
+    'core.user-profile': BannerProfileView,
     'core.groups': GroupsView,
     'core.group-forum': GroupForumView,
     'core.camera': CameraWidgetView,
