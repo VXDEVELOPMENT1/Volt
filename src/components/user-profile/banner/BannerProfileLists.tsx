@@ -41,13 +41,7 @@ export const BannerProfileFriends: FC<BannerProfileListProps> = ({ card, loaded 
     );
 };
 
-interface BannerProfileRoomsProps extends BannerProfileListProps {
-    username: string;
-}
-
-export const BannerProfileRooms: FC<BannerProfileRoomsProps> = ({ card, loaded, username }) => {
-    const searchAll = () => CreateLinkEvent(`navigator/search/hotel_view/owner:${username}`);
-
+export const BannerProfileRooms: FC<BannerProfileListProps> = ({ card, loaded }) => {
     if (!card) return <ListState text={loadingOrFailed(loaded)} />;
 
     return (
@@ -76,9 +70,6 @@ export const BannerProfileRooms: FC<BannerProfileRoomsProps> = ({ card, loaded, 
             ) : (
                 <ListState text={localizeWithFallback('profile.banner.rooms.empty', 'Henüz odası yok.')} />
             )}
-            <button type="button" className="volt-banner-profile__search" onClick={searchAll}>
-                {localizeWithFallback('profile.banner.rooms.search', 'Tüm odalarını gezginde göster')}
-            </button>
         </div>
     );
 };

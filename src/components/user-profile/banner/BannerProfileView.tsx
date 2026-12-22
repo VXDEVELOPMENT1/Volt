@@ -1,6 +1,6 @@
 import { GetSessionDataManager } from '@volt/renderer';
 import { FC, MouseEvent, useEffect, useState } from 'react';
-import { CreateLinkEvent, GetUserProfile, IsTouchLayout, LocalizeText, localizeWithFallback, SanitizeHtml, useVoltLayout } from '../../../api';
+import { GetUserProfile, IsTouchLayout, LocalizeText, localizeWithFallback, SanitizeHtml, useVoltLayout } from '../../../api';
 import { frankStop } from '../../../assets/images/user-profile';
 import { VoltCardHeaderView, VoltCardView } from '../../../common';
 import { useIsUserBlocked, useNotification } from '../../../hooks';
@@ -174,23 +174,13 @@ export const BannerProfileView: FC<{}> = () => {
                                     {item.label}
                                 </button>
                             ))}
-                            {isOwnProfile && (
-                                <div className="volt-banner-profile__own-links">
-                                    <button type="button" className="volt-banner-profile__link" onClick={() => CreateLinkEvent('avatar-editor/show')}>
-                                        {LocalizeText('extended.profile.change.looks')}
-                                    </button>
-                                    <button type="button" className="volt-banner-profile__link" onClick={() => CreateLinkEvent('inventory/show/badges')}>
-                                        {LocalizeText('extended.profile.change.badges')}
-                                    </button>
-                                </div>
-                            )}
                         </div>
                         <div className="volt-banner-profile__tab-content" role="tabpanel">
                             {tab === 'groups' && (
                                 <GroupsContainerView isTouch={isTouch} groups={userProfile.groups} itsMe={isOwnProfile} onLeaveGroup={onLeaveGroup} />
                             )}
                             {tab === 'friends' && <BannerProfileFriends card={card} loaded={!!current?.loaded} />}
-                            {tab === 'rooms' && <BannerProfileRooms card={card} loaded={!!current?.loaded} username={userProfile.username} />}
+                            {tab === 'rooms' && <BannerProfileRooms card={card} loaded={!!current?.loaded} />}
                         </div>
                     </>
                 )}
