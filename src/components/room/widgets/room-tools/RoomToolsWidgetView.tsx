@@ -2,7 +2,7 @@ import { CreateLinkEvent, GetGuestRoomResultEvent, GetRoomEngine, GetSessionData
 import { CSSProperties, FC, useEffect, useState } from 'react';
 import { GetConfigurationValue, IsTabletLayout, IsTouchLayout, LocalizeText, SendMessageComposer, TryVisitRoom, useVoltLayout } from '../../../../api';
 import { localizeWithFallback } from '../../../../api/utils/localizeWithFallback';
-import { useAchievements, useMessageEvent, useNavigatorData, useVoltEvent, useRoom } from '../../../../hooks';
+import { useAchievements, useCinematicCameraControlled, useMessageEvent, useNavigatorData, useVoltEvent, useRoom } from '../../../../hooks';
 import { classNames } from '../../../../layout';
 import { usePluginRoomTools } from '../../../../plugins/PluginSlots';
 import { getRoomHistoryList, useRoomToolsHistoryStore } from './roomToolsHistoryStore';
@@ -32,6 +32,7 @@ export const RoomToolsWidgetView: FC<{}> = (props) => {
     const pluginTools = usePluginRoomTools();
     const { roomSession = null } = useRoom();
     const layout = useVoltLayout();
+    const cinematicControlled = useCinematicCameraControlled();
 
     const getLogicalZoomScale = () => {
         if (!roomSession) return 1;
@@ -137,6 +138,14 @@ export const RoomToolsWidgetView: FC<{}> = (props) => {
         updateZoomScale();
     }, [roomSession?.roomId]);
 
+    // The Wired camera closes the tools, and they stay closed after it ends. The player's stored choice does not change.
+    useEffect(() => {
+        if (!cinematicControlled) return;
+
+        setIsToolsOpen(false);
+        setIsOpenHistory(false);
+    }, [cinematicControlled]);
+
     // The renderer can be zoomed from outside this toolbar (keyboard shortcuts,
     // other widgets), so resync the displayed level whenever the engine reports it.
     useVoltEvent<RoomEngineEvent>(RoomEngineEvent.ROOM_ZOOMED, (event) => {
@@ -171,6 +180,8 @@ export const RoomToolsWidgetView: FC<{}> = (props) => {
     // room_tools_toolbar_xml: the window is as tall as its visible list items (zoom 30, buttons 25, history 43).
     const windowHeight = 30 + tools.length * 25 + 43;
     const historyOpen = isOpenHistory && isToolsOpen;
+
+    if (cinematicControlled) return null;
 
     if (IsTouchLayout(layout)) {
         return (

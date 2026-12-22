@@ -1,6 +1,7 @@
+import { GetRoomEngine } from '@volt/renderer';
 import { FC, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ChatBubbleMessage, GetConfigurationValue, GetRoomObjectScreenLocation, resolveChatBubbleWidth } from '../../../../api';
-import { useChatWidget, useChatWindow } from '../../../../hooks';
+import { useChatWidget, useChatWindow, useCinematicCameraState } from '../../../../hooks';
 import { useSessionInfo } from '../../../../hooks/session/useSessionInfo';
 import { CHAT_FONT_SCALES } from '../chat-input/chatTextSize';
 import { ChatWidgetMessageView } from './ChatWidgetMessageView';
@@ -12,6 +13,19 @@ import { ChatSpeakerLocator, getNativeChatCreation, NativeChatScroller } from '.
 // Users, bots and pets are all room units (category 100), so one lookup serves every speaker.
 const locateSpeaker: ChatSpeakerLocator = (chat) => GetRoomObjectScreenLocation(chat.roomId, chat.senderId, chat.senderCategory)?.x ?? null;
 
+const followRoomLocations = (chats: ChatBubbleMessage[]) => {
+    for (const chat of chats) {
+        const point = chat.elementRef && chat.roomLocation && GetRoomEngine().getRoomLocationScreenPoint(chat.roomId, chat.roomLocation, 1);
+
+        const x = point && Math.round(point.x);
+
+        if (!point || x === chat.location.x) continue;
+
+        chat.left += x - chat.location.x;
+        chat.location = { ...chat.location, x };
+    }
+};
+
 // A frame gap this long means the tab was hidden (no frames at all), not a slow frame.
 const CATCH_UP_GAP = 1000;
 
@@ -20,6 +34,8 @@ export const ChatWidgetView: FC<{}> = (props) => {
     const { chatFontScale } = useSessionInfo();
     const fontScale = CHAT_FONT_SCALES[chatFontScale];
     const [chatWindowEnabled] = useChatWindow();
+    const cinematicCamera = useCinematicCameraState();
+    const speechHidden = !!cinematicCamera?.controlled && !cinematicCamera.keepRoomSpeech;
     const elementRef = useRef<HTMLDivElement>(null);
     const chatMessagesRef = useRef(chatMessages);
     const [scroller] = useState(() => new NativeChatScroller(locateSpeaker));
@@ -86,6 +102,7 @@ export const ChatWidgetView: FC<{}> = (props) => {
         };
         const update = () => {
             let removed: number[];
+            followRoomLocations(chatMessagesRef.current);
             if (Date.now() - previous > CATCH_UP_GAP) {
                 const now = Date.now();
                 removed = catchUp(now);
@@ -115,6 +132,7 @@ export const ChatWidgetView: FC<{}> = (props) => {
         <div
             ref={elementRef}
             className="volt-chat-viewer absolute flex justify-center items-center w-full top-0 min-h-px z-(--chat-zindex) bg-transparent roundehidden shadow-none pointer-events-none"
+            style={speechHidden ? { visibility: 'hidden' } : undefined}
         >
             {!chatWindowEnabled &&
                 chatMessages.map((chat) => (

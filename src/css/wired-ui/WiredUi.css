@@ -261,6 +261,48 @@
     outline: none;
 }
 
+.volt-wui-text-input.is-drawn {
+    position: relative;
+    display: block;
+    height: 24px;
+    padding: 0;
+    border: 0 solid transparent;
+    border-image: url('../../assets/images/habbo-skin/slices/border-4.png') 8 fill / 8px stretch;
+    border-radius: 0;
+    background: none;
+    image-rendering: pixelated;
+}
+
+.volt-wui-text-input.is-drawn input {
+    width: 100%;
+    height: 100%;
+    padding: 0 7px;
+    border: 0;
+    background: transparent;
+    color: #000;
+    font-family: Ubuntu, UbuntuRegular, sans-serif;
+    font-size: 12px;
+    outline: none;
+}
+
+.volt-wui-text-input.is-drawn input:not(:focus),
+.volt-wui-text-input.is-drawn input:not(:focus)::placeholder {
+    color: transparent;
+}
+
+.volt-wui-text-input.is-drawn input:focus + .volt-wui-text-input-value {
+    display: none !important;
+}
+
+.volt-wui-text-input-value {
+    position: absolute !important;
+    top: 3px;
+    left: 5px;
+    max-width: calc(100% - 10px);
+    overflow: hidden;
+    pointer-events: none;
+}
+
 .volt-wui-field-input.is-title {
     position: absolute;
     top: -4px;
@@ -366,6 +408,16 @@
 
 .volt-wui-editor.volt-card-shell .volt-card-header-shell .volt-card-title {
     top: 3px !important;
+}
+
+.volt-wui-editor-caption {
+    position: absolute !important;
+    top: 3px;
+    left: -7px;
+}
+
+.volt-wui-editor-caption ~ .volt-card-close-button {
+    margin-right: 3px;
 }
 
 .volt-wui-editor-content {
@@ -505,7 +557,7 @@ input.volt-wui-checkbox[type="checkbox"]:checked {
     padding-left: 5px;
 }
 
-/* wired_ui_safety_warning_xml: content (3,36); text at (12,8) 350 wide; note 10 below; the 350x28 button 12 below. */
+/* wired_ui_safety_warning_xml: content (3,36); text at (12,8) 350 wide; note 10 below; the 350x28 button 12 below; cancel 6 below it. */
 .volt-wui-safety.volt-card-shell.volt-card-frame-3 {
     padding: 36px 3px 3px;
 }
@@ -530,6 +582,10 @@ input.volt-wui-checkbox[type="checkbox"]:checked {
     width: 350px;
     height: 28px;
     margin-top: 11px;
+}
+
+.volt-wui-safety-button.volt-wui-safety-cancel {
+    margin-top: 6px;
 }
 
 /* wired_ui_cutscene_xml: a translucent frame (border 17) with choices (border 18: a face and an outline above it). */
@@ -666,11 +722,73 @@ input.volt-wui-checkbox[type="checkbox"]:checked {
 .volt-wui-cutscene-editor {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 5px;
+}
+
+.volt-wui-cutscene-editor .volt-wui-editor-button {
+    flex: none;
+}
+
+/* AIR lays out each one-line TextPreset here 17 px high. */
+.volt-wui-cutscene-editor-line {
+    display: flex;
+    height: 17px;
 }
 
 .volt-wui-cutscene-editor .volt-wui-text-input {
     width: 100%;
+    height: 24px;
+}
+
+/* The ubuntu AssetButtonPreset around input_remove: a black rim with a light band, flat grey when disabled. */
+.volt-wui-remove-option {
+    position: relative;
+    box-sizing: border-box;
+    flex: 0 0 21px;
+    width: 21px;
+    height: 22px;
+    padding: 0;
+    border: 2px solid #000;
+    border-bottom-width: 3px;
+    background:
+        linear-gradient(#000 0 0) 0 0 / 1px 1px no-repeat,
+        linear-gradient(#000 0 0) 100% 0 / 1px 1px no-repeat,
+        linear-gradient(#000 0 0) 0 100% / 1px 1px no-repeat,
+        linear-gradient(#000 0 0) 100% 100% / 1px 1px no-repeat,
+        #d9d9d9;
+    clip-path: polygon(
+        2px 0, calc(100% - 2px) 0, calc(100% - 2px) 1px, calc(100% - 1px) 1px, calc(100% - 1px) 2px, 100% 2px,
+        100% calc(100% - 2px), calc(100% - 1px) calc(100% - 2px), calc(100% - 1px) calc(100% - 1px), calc(100% - 2px) calc(100% - 1px), calc(100% - 2px) 100%,
+        2px 100%, 2px calc(100% - 1px), 1px calc(100% - 1px), 1px calc(100% - 2px), 0 calc(100% - 2px),
+        0 2px, 1px 2px, 1px 1px, 2px 1px
+    );
+}
+
+.volt-wui-remove-option::before {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 13px;
+    height: 7px;
+    background: #f3f3f3;
+    content: '';
+}
+
+.volt-wui-remove-option img {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    image-rendering: pixelated;
+}
+
+.volt-wui-remove-option:disabled {
+    border-color: #797979;
+    border-bottom-width: 2px;
+    background: #c2c2c2;
+}
+
+.volt-wui-remove-option:disabled::before {
+    display: none;
 }
 
 .volt-wui-cutscene-editor .volt-wui-text-input::placeholder {
@@ -684,7 +802,7 @@ input.volt-wui-checkbox[type="checkbox"]:checked {
 .volt-wui-cutscene-editor-row {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
 }
 
 .volt-wui-cutscene-editor-number {
@@ -699,6 +817,6 @@ input.volt-wui-checkbox[type="checkbox"]:checked {
 }
 
 .volt-wui-cutscene-editor .volt-wui-cutscene-editor-id {
-    flex: 0 0 110px;
-    width: 110px;
+    flex: 0 0 120px;
+    width: 120px;
 }
