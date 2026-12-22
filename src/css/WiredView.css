@@ -159,9 +159,9 @@
         border-radius: 50%;
     }
 
-    .form-check-input:focus,
-    input[type='checkbox']:focus,
-    input[type='radio']:focus {
+    .form-check-input:focus-visible,
+    input[type='checkbox']:focus-visible,
+    input[type='radio']:focus-visible {
         outline: 1px solid #4b7ea1;
         outline-offset: 1px;
     }
@@ -836,9 +836,15 @@
     position: absolute;
     top: 8px;
     right: 7px;
-    border-top: 5px solid #555;
-    border-left: 5px solid transparent;
-    border-right: 5px solid transparent;
+    width: 10px;
+    height: 5px;
+    background:
+        linear-gradient(#777 0 0) 0 0 / 10px 1px,
+        linear-gradient(#777 0 0) 1px 1px / 8px 1px,
+        linear-gradient(#777 0 0) 2px 2px / 6px 1px,
+        linear-gradient(#777 0 0) 3px 3px / 4px 1px,
+        linear-gradient(#777 0 0) 4px 4px / 2px 1px;
+    background-repeat: no-repeat;
     pointer-events: none;
 }
 
@@ -853,10 +859,11 @@
     position: absolute;
     left: 8px;
     top: 0;
+    box-sizing: border-box;
     width: calc(100% - 30px);
     height: 19px;
     min-height: 0 !important;
-    padding: 0 !important;
+    padding: 2px 0 0 1px !important;
     border: 0 !important;
     border-radius: 0 !important;
     background: transparent !important;
@@ -910,6 +917,7 @@
 
 .volt-wired__vpicker-tabs {
     display: flex;
+    overflow: hidden;
 }
 
 .volt-wired__vpicker-tab {
@@ -921,15 +929,14 @@
     height: 18px;
     padding: 0;
     border: 0;
-    border-radius: 0;
+    border-radius: 2px 2px 0 0;
     cursor: pointer;
 }
 
-.volt-wired__vpicker-tabs .volt-wired__vpicker-tab:first-child {
-    border-top-left-radius: 2px;
-}
-
 .volt-wired__vpicker-tab img {
+    position: relative;
+    top: -0.5px;
+    left: -0.5px;
     image-rendering: pixelated;
     pointer-events: none;
 }
@@ -993,9 +1000,14 @@
     border-left: 5px solid #767676;
 }
 
+/* An empty list: the grey text centred, 53px from the search line to the frame. */
 .volt-wired__vpicker-empty {
-    padding: 4px 9px 5px;
-    color: #555;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 46px;
+    padding: 0;
+    color: #999;
 }
 
 /* Wired's frame margins override the WindowManager's generic frame defaults. */
@@ -1177,6 +1189,10 @@
         font-size: 10px;
         line-height: 13px;
         text-shadow: 0 1px rgba(255, 255, 255, 0.698);
+    }
+
+    .volt-wired__shell-caption--native {
+        top: 11px;
     }
 
     .volt-wired__shell-close,
@@ -2079,12 +2095,36 @@
     cursor: default;
 }
 
+/* The row grows with a label that wraps: 4px of spacing below the taller of the box and the label. */
 .volt-wired__option--checkbox {
-    height: 25px;
+    box-sizing: border-box;
+    height: auto;
+    min-height: 25px;
+    padding-bottom: 4px;
 }
 
 .volt-wired__option--checkbox.is-last {
-    height: 21px;
+    height: auto;
+    min-height: 21px;
+    padding-bottom: 0;
+}
+
+/* CheckboxOptionPreset with a preset on the same row (extra1), centred on the taller of the two. */
+.volt-wired__option-inline {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    padding-bottom: 4px;
+}
+
+/* CheckboxOptionPreset with a preset under it: 3px (optionExtraUnderSpacing) to the preset, 4px below the preset. */
+.volt-wired__option-block > .volt-wired__option--checkbox {
+    min-height: 24px;
+    padding-bottom: 3px;
+}
+
+.volt-wired__option-block > .volt-wired__option-extra {
+    padding-bottom: 4px;
 }
 
 .volt-wired__option--checkbox .volt-wired__text {
@@ -2104,6 +2144,10 @@
     background: url('../assets/images/wired/native/radio.png') 0 0 / 11px 24px no-repeat;
     box-shadow: none;
     image-rendering: pixelated;
+}
+
+.volt-wired .volt-wired__option input:disabled {
+    opacity: 1;
 }
 
 .volt-wired .volt-wired__option input[type='radio']:checked {
@@ -3097,7 +3141,7 @@
 .volt-wired__value-popup-source-row {
     min-width: 0;
     height: 34px;
-    margin: 0;
+    margin: 0 0 0 -1px;
     padding: 0;
     border: 0;
 }
@@ -3118,6 +3162,14 @@
 /* ValueOrVariableInputPreset's text sits 1px further left than a NumberInputPreset's (live AIR, 1x). */
 .volt-wired .volt-wired__input-box .volt-wired__input-field.volt-wired__value-input {
     padding-left: 2px;
+}
+
+/* ValueOrVariableInputPreset.layoutInput: the two 19px icon regions start 40px from the right edge of the 21px field, so
+   the last one ends 2px before it. The 13x14 icon is centred in that region, cut to whole pixels: (3, 3). */
+html:not([data-volt-touch='on']) .volt-wired__value-picker-btn {
+    display: flex;
+    align-items: flex-start;
+    padding: 3px 0 0 1px;
 }
 
 /* ActionDelaySection: the number input starts 7px after the title's last glyph (live AIR, 1x). */
@@ -3561,4 +3613,122 @@
 .volt-wired-ui-input-select {
     flex: 1;
     min-width: 0;
+}
+
+/* AIR allowScrolling: the sections scroll between the summary and the Ready/Cancel row. */
+.volt-wired.volt-wired--official.volt-wired--native-layout .volt-wired__body.has-scroll {
+    gap: 0;
+    padding-top: 0;
+}
+
+.volt-wired__scroll {
+    position: relative;
+    flex: none;
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+
+/* ScrollListPreset: a visible scrollbar takes 9px plus a 3px margin from the list width. */
+.volt-wired__scroll.is-overflowing {
+    margin-right: 3px;
+}
+
+/* FramePreset puts a section spacer before the first and after the last scrolled section. */
+.volt-wired__scroll-content {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 5px 0;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+    .volt-wired__scroll.has-native-bar {
+        scrollbar-width: thin;
+        scrollbar-color: #453b3b #fff;
+    }
+}
+
+/* The AIR wired scrollbar: a 9px white rail with a lilac edge and a 5px dark lift, no arrow buttons. */
+.volt-wired__scroll.has-native-bar::-webkit-scrollbar,
+.has-classic-scrollbar .volt-wired__scroll.has-native-bar::-webkit-scrollbar {
+    width: 9px !important;
+    background: transparent !important;
+}
+
+.volt-wired__scroll.has-native-bar::-webkit-scrollbar-button,
+.has-classic-scrollbar .volt-wired__scroll.has-native-bar::-webkit-scrollbar-button:single-button:vertical:decrement,
+.has-classic-scrollbar .volt-wired__scroll.has-native-bar::-webkit-scrollbar-button:single-button:vertical:increment {
+    display: none !important;
+    height: 0 !important;
+}
+
+.volt-wired__scroll.has-native-bar::-webkit-scrollbar-track,
+.has-classic-scrollbar .volt-wired__scroll.has-native-bar::-webkit-scrollbar-track:vertical {
+    border: 1px solid #c9c5d2 !important;
+    border-radius: 4px !important;
+    background: #fff !important;
+}
+
+.volt-wired__scroll.has-native-bar::-webkit-scrollbar-thumb,
+.has-classic-scrollbar .volt-wired__scroll.has-native-bar::-webkit-scrollbar-thumb:vertical,
+.has-classic-scrollbar .volt-wired__scroll.has-native-bar::-webkit-scrollbar-thumb:vertical:hover,
+.has-classic-scrollbar .volt-wired__scroll.has-native-bar::-webkit-scrollbar-thumb:vertical:active {
+    border: 2px solid transparent !important;
+    border-radius: 4px !important;
+    background: #453b3b padding-box !important;
+}
+
+.volt-wired__trax-name {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    font: 700 11px/13px Ubuntu, sans-serif;
+    text-align: center;
+}
+
+/* roomevents/Util.disableSection halves the parts of a section: button frames and splitters stay. */
+.volt-wired:not(.volt-wired--native-layout) .volt-wired__faded,
+.volt-wired__faded :is(.volt-wired__native-text, .volt-wired__text, .volt-wired__input-box) {
+    opacity: 0.5;
+}
+
+.volt-wired__shell-button-label--native {
+    position: absolute;
+    inset: 1px 0 0;
+    display: flex;
+    align-items: center;
+}
+
+.volt-wired__shell-button:disabled .volt-wired__shell-button-label--native {
+    opacity: 0.5;
+}
+
+/* The drawn value of an input box covers the input until it has the focus. */
+.volt-wired .volt-wired__input-box .volt-wired__input-field:not(:focus):has(+ .volt-wired__field-text) {
+    color: transparent !important;
+}
+
+.volt-wired__field-text {
+    position: absolute !important;
+    left: 4px;
+    top: 2px;
+    max-width: calc(100% - 8px);
+    height: 16px;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.volt-wired__input-field:focus + .volt-wired__field-text {
+    display: none !important;
+}
+
+/* A label with fields on its row; the label has its own top offset. */
+.volt-wired__field-row {
+    display: flex;
+    align-items: flex-start;
+}
+
+html[data-volt-touch='on'] .volt-wired__field-row {
+    align-items: center;
 }

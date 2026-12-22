@@ -42,7 +42,6 @@ import {
 } from '../../api';
 import { useMessageEvent, useVoltEvent } from '../events';
 import { updateRoomTint } from './updateRoomTint';
-import { useWiredFurniOpacity } from './useWiredFurniOpacity';
 
 const useRoomState = () => {
     const [roomSession, setRoomSession] = useState<IRoomSession>(null);
@@ -56,8 +55,6 @@ const useRoomState = () => {
     useEffect(() => {
         GetConfiguration().setValue('room.camera.track_movement', followOnTouch);
     }, [followOnTouch]);
-
-    useWiredFurniOpacity(roomSession?.roomId ?? 0);
 
     const updateRoomFilter = (color: number) => {
         if (!roomFilter) return;
@@ -260,6 +257,7 @@ const useRoomState = () => {
         const master = canvas.master;
 
         background.tint = roomBackgroundColor.current.color;
+        roomEngine.setRoomBackgroundColor(roomId, roomBackgroundColor.current.color);
         background.width = width;
         background.height = height;
 
@@ -267,7 +265,10 @@ const useRoomState = () => {
         // A white tint is an identity operation; attach only when the mood light changes it.
 
         const updateBackgroundColor = () => {
-            if (roomBackgroundColor.current.updateColor(performance.now())) background.tint = roomBackgroundColor.current.color;
+            if (!roomBackgroundColor.current.updateColor(performance.now())) return;
+
+            background.tint = roomBackgroundColor.current.color;
+            roomEngine.setRoomBackgroundColor(roomId, roomBackgroundColor.current.color);
         };
 
         GetTicker().add(updateBackgroundColor);

@@ -1,9 +1,12 @@
 import { FC, useState } from 'react';
 import { LocalizeText, WiredUiCutsceneWindow } from '../../../api';
+import inputRemoveDisabledIcon from '../../../assets/images/wired-ui/input-remove-disabled.png';
 import inputRemoveIcon from '../../../assets/images/wired-ui/input-remove.png';
+import { NativeCenteredField } from '../../../common/native-text/NativeCenteredField';
 import { NativeText } from '../../../common/native-text/NativeText';
+import { useThemeLookActive } from '../../../plugins/useThemeLookActive';
 import { WiredMiniIconButton } from '../../wired/views/WiredFurniPickButton';
-import { WiredUiSectionTitle, WiredUiSoftText } from './WiredUiEditorText';
+import { WiredUiSectionTitle, WiredUiSoftText, WiredUiTextInput } from './WiredUiEditorText';
 
 const MAX_OPTIONS = 20;
 const SURFACE = 0xe9e9e1;
@@ -29,6 +32,7 @@ export const WiredUiCutsceneEditor: FC<CutsceneEditorProps> = ({ window, width, 
     const [rowKeys, setRowKeys] = useState(() => window.options.map((_, index) => index));
     const [nextKey, setNextKey] = useState(window.options.length);
     const options = window.options;
+    const hasThemeLook = useThemeLookActive();
 
     const setOption = (index: number, change: Partial<{ id: string; text: string }>) =>
         onChange({ ...window, options: options.map((option, optionIndex) => (optionIndex === index ? { ...option, ...change } : option)) });
@@ -50,65 +54,82 @@ export const WiredUiCutsceneEditor: FC<CutsceneEditorProps> = ({ window, width, 
 
     return (
         <div className="volt-wui-cutscene-editor">
-            <WiredUiSectionTitle text={LocalizeText('wired.ui.cutscene.identifier')} />
-            <input
+            <span className="volt-wui-cutscene-editor-line">
+                <WiredUiSectionTitle text={LocalizeText('wired.ui.cutscene.identifier')} />
+            </span>
+            <WiredUiTextInput
                 aria-label={LocalizeText('wired.ui.cutscene.identifier')}
-                className="volt-wui-text-input"
                 maxLength={40}
                 placeholder="question1"
-                type="text"
                 value={window.windowId}
                 onChange={(event) => onChange({ ...window, windowId: normalizeIdentifier(event.target.value) })}
             />
-            <WiredUiSoftText text={LocalizeText('wired.ui.cutscene.identifier.description')} width={width} />
+            <span className="volt-wui-cutscene-editor-line">
+                <WiredUiSoftText text={LocalizeText('wired.ui.cutscene.identifier.description')} width={width} />
+            </span>
             <span className="volt-wui-cutscene-editor-spacer" />
-            <WiredUiSectionTitle text={LocalizeText('wired.ui.title')} />
-            <input
+            <span className="volt-wui-cutscene-editor-line">
+                <WiredUiSectionTitle text={LocalizeText('wired.ui.title')} />
+            </span>
+            <WiredUiTextInput
                 aria-label={LocalizeText('wired.ui.title')}
-                className="volt-wui-text-input"
                 maxLength={80}
                 placeholder={LocalizeText('wired.ui.cutscene.default_title')}
-                type="text"
                 value={window.title}
                 onChange={(event) => onChange({ ...window, title: event.target.value })}
             />
             <span className="volt-wui-cutscene-editor-spacer" />
-            <WiredUiSectionTitle text={LocalizeText('wired.ui.cutscene.options')} />
+            <span className="volt-wui-cutscene-editor-line">
+                <WiredUiSectionTitle text={LocalizeText('wired.ui.cutscene.options')} />
+            </span>
             {options.map((option, index) => (
                 <div key={rowKeys[index]} className="volt-wui-cutscene-editor-row">
                     <span className="volt-wui-cutscene-editor-number">
                         <WiredUiSectionTitle text={String(index + 1)} />
                     </span>
-                    <input
+                    <WiredUiTextInput
                         aria-label={LocalizeText('wired.ui.cutscene.option_text')}
-                        className="volt-wui-text-input volt-wui-cutscene-editor-text"
+                        className="volt-wui-cutscene-editor-text"
                         maxLength={120}
                         placeholder={LocalizeText('wired.ui.cutscene.option_text')}
-                        type="text"
                         value={option.text}
                         onChange={(event) => setOption(index, { text: event.target.value })}
                     />
-                    <NativeText nativeResolution transparent background={SURFACE} text={LocalizeText('wired.ui.cutscene.option_id')} textStyle="u_regular" />
-                    <input
+                    <NativeText nativeResolution transparent truncateWidth background={SURFACE} text={LocalizeText('wired.ui.cutscene.option_id')} textStyle="u_regular" />
+                    <WiredUiTextInput
                         aria-label={LocalizeText('wired.ui.cutscene.option_id')}
-                        className="volt-wui-text-input volt-wui-cutscene-editor-id"
+                        className="volt-wui-cutscene-editor-id"
                         maxLength={40}
                         placeholder={String(index + 1)}
-                        type="text"
                         value={option.id}
                         onChange={(event) => setOption(index, { id: normalizeIdentifier(event.target.value) })}
                     />
-                    <WiredMiniIconButton
-                        disabled={options.length <= 1}
-                        icon={inputRemoveIcon}
-                        label={LocalizeText('wired.ui.cutscene.remove_option')}
-                        onClick={() => removeOption(index)}
-                    />
+                    {hasThemeLook ? (
+                        <WiredMiniIconButton
+                            disabled={options.length <= 1}
+                            icon={inputRemoveIcon}
+                            label={LocalizeText('wired.ui.cutscene.remove_option')}
+                            onClick={() => removeOption(index)}
+                        />
+                    ) : (
+                        <button
+                            aria-label={LocalizeText('wired.ui.cutscene.remove_option')}
+                            className="volt-wui-remove-option"
+                            disabled={options.length <= 1}
+                            title={LocalizeText('wired.ui.cutscene.remove_option')}
+                            type="button"
+                            onClick={() => removeOption(index)}
+                        >
+                            <img alt="" draggable={false} src={options.length <= 1 ? inputRemoveDisabledIcon : inputRemoveIcon} />
+                        </button>
+                    )}
                 </div>
             ))}
             {options.length < MAX_OPTIONS && (
                 <button className="volt-wui-button volt-wui-editor-button" type="button" onClick={addOption}>
-                    <NativeText transparent background={0xe6e6e6} text={LocalizeText('wired.ui.cutscene.add_option')} textStyle="button_shiny_regular" />
+                    <NativeCenteredField>
+                        <NativeText transparent truncateWidth background={0xe6e6e6} text={LocalizeText('wired.ui.cutscene.add_option')} textStyle="button_shiny_regular" />
+                    </NativeCenteredField>
                 </button>
             )}
         </div>

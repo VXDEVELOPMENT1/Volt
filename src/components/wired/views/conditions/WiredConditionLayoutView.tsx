@@ -6,6 +6,7 @@ import { WiredConditionActorIsOnFurniView } from './WiredConditionActorIsOnFurni
 import { WiredConditionActorIsTeamMemberView } from './WiredConditionActorIsTeamMemberView';
 import { WiredConditionActorIsWearingBadgeView } from './WiredConditionActorIsWearingBadgeView';
 import { WiredConditionActorIsWearingEffectView } from './WiredConditionActorIsWearingEffectView';
+import { WiredConditionCameraControlledView } from './WiredConditionCinematicViews';
 import { WiredConditionChestHasItemsView } from './WiredConditionChestHasItemsView';
 import { WiredConditionChestHasItemTypeView } from './WiredConditionChestHasItemTypeView';
 import { WiredConditionCounterTimeMatchesView } from './WiredConditionCounterTimeMatchesView';
@@ -127,6 +128,9 @@ export const WiredConditionLayoutView = (code: number) => {
         case WiredConditionlayout.UI_IS_OPEN:
         case WiredConditionlayout.UI_NOT_OPEN:
             return <WiredConditionUiIsOpenView />;
+        case WiredConditionlayout.CAMERA_IS_CONTROLLED:
+        case WiredConditionlayout.NOT_CAMERA_IS_CONTROLLED:
+            return <WiredConditionCameraControlledView />;
     }
 
     return null;
