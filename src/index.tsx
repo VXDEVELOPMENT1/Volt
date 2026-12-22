@@ -49,7 +49,9 @@ import './css/forms/form_select.css';
 
 import './css/friends/FriendsView.css';
 import './css/groups/GroupView.css';
+import './css/groups/GroupDetailsPanel.css';
 import './css/groups/GroupManagement.css';
+import './css/groups/GroupManager.css';
 import './css/groups/GroupInvitation.css';
 import './css/groups/GroupForum.css';
 import './css/groups/GroupsOverview.css';

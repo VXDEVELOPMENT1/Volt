@@ -10,10 +10,9 @@ import {
 } from '@volt/renderer';
 import { FC, useState } from 'react';
 import { LocalizeText, SendMessageComposer } from '../../../api';
-import { VoltCardHeaderView, VoltCardView } from '../../../common';
+import { VoltCardContentView, VoltCardHeaderView, VoltCardView } from '../../../common';
 import { useMessageEvent, useVoltEvent } from '../../../hooks';
-import { GroupInformationView } from './GroupInformationView';
-import { GroupWindowTitle } from './GroupNativeLayout';
+import { GroupDetailsPanelView } from './GroupDetailsPanelView';
 
 export const GroupInformationStandaloneView: FC<{}> = () => {
     const [groupInformation, setGroupInformation] = useState<GroupInformationParser>(null);
@@ -47,15 +46,17 @@ export const GroupInformationStandaloneView: FC<{}> = () => {
     return (
         <VoltCardView
             aria-label={LocalizeText('group.window.title')}
-            className="volt-group-info"
-            frameStyle={3}
+            className="volt-group-details-window"
             isResizable={false}
             role="dialog"
             uniqueKey="group-information"
         >
-            <VoltCardHeaderView headerText="" onCloseClick={close} />
-            <GroupWindowTitle title={LocalizeText('group.window.title')} width={430} />
-            <GroupInformationView groupInformation={groupInformation} onLeft={close} />
+            <VoltCardHeaderView headerText={LocalizeText('group.window.title')} onCloseClick={close} />
+            <VoltCardContentView className="volt-group-details-window__content">
+                <div className="volt-group-details-window__panel">
+                    <GroupDetailsPanelView group={groupInformation} onLeft={close} />
+                </div>
+            </VoltCardContentView>
         </VoltCardView>
     );
 };

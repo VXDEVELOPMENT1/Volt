@@ -1,3 +1,4 @@
+export * from './FetchGroupOwner';
 export * from './GetGroupInformation';
 export * from './GetGroupManager';
 export * from './GetGroupMembers';

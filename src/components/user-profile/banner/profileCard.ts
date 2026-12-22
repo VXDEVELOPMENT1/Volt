@@ -18,13 +18,6 @@ export interface ProfileCardRoom {
     image: string | null;
 }
 
-export interface ProfileCardGroupOwner {
-    groupId: number;
-    id: number;
-    username: string;
-    figure: string;
-}
-
 export interface ProfileCard {
     respects: number;
     rankBadge: string;
@@ -35,7 +28,6 @@ export interface ProfileCard {
     picture: string | null;
     friends: ProfileCardFriend[];
     rooms: ProfileCardRoom[];
-    groupOwners?: ProfileCardGroupOwner[];
 }
 
 export interface ProfileMediaResult {

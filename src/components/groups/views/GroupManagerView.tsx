@@ -1,31 +1,28 @@
 import { GroupInformationEvent, GroupSettingsEvent, HabboGroupDeactivatedMessageEvent } from '@volt/renderer';
 import { FC, useState } from 'react';
 import { GroupBadgePart, IGroupData, LocalizeText } from '../../../api';
+import headerBadge from '../../../assets/images/groups/native/group_UI_badge.png';
+import headerColors from '../../../assets/images/groups/native/group_UI_colors.png';
+import headerIdentity from '../../../assets/images/groups/native/group_UI_identity.png';
+import headerSettings from '../../../assets/images/groups/native/group_UI_ready.png';
+import { VoltCardContentView, VoltCardHeaderView, VoltCardTabsItemView, VoltCardTabsView, VoltCardView } from '../../../common';
 import { useMessageEvent } from '../../../hooks';
-import { GroupManagementWindow } from './GroupManagementWindow';
-import { GroupText } from './GroupNativeLayout';
-import { GroupTabBadgeView } from './tabs/GroupTabBadgeView';
-import { GroupTabColorsView } from './tabs/GroupTabColorsView';
-import { GroupTabIdentityView } from './tabs/GroupTabIdentityView';
-import { GroupTabSettingsView } from './tabs/GroupTabSettingsView';
+import { GroupAlert, GroupAlertContext, GroupNativeAlertView } from './GroupNativeAlertView';
+import { GroupManagerBadgeTab } from './manager/GroupManagerBadgeTab';
+import { GroupManagerColorsTab } from './manager/GroupManagerColorsTab';
+import { GroupManagerIdentityTab } from './manager/GroupManagerIdentityTab';
+import { GroupManagerSettingsTab } from './manager/GroupManagerSettingsTab';
 
 const TABS: number[] = [1, 2, 3, 5];
+const HEADER_IMAGES: Record<number, string> = { 1: headerIdentity, 2: headerBadge, 3: headerColors, 5: headerSettings };
 
-// edit_guild_tab_context sits at (-6, 89); its tab_buttons scale to their captions: [x, width, caption shift] as drawn by the v75 client.
-const TAB_RECTS: [number, number, number][] = [
-    [0, 78, 2],
-    [77, 77, 1],
-    [152, 77, 1],
-    [227, 82, 2]
-];
-
-export const GroupManagerView: FC<{}> = (props) => {
+export const GroupManagerView: FC<{}> = () => {
     const [currentTab, setCurrentTab] = useState<number>(1);
     const [closeAction, setCloseAction] = useState<{ action: () => boolean }>(null);
     const [groupData, setGroupData] = useState<IGroupData>(null);
     const [isOwner, setIsOwner] = useState(false);
+    const [alert, setAlert] = useState<GroupAlert>(null);
 
-    // GuildManagementWindowCtrl.saveView: the tab being left is validated and sent, changed or not; a viewer who is not the owner sends nothing.
     const saveTab = () => !isOwner || !closeAction?.action || closeAction.action();
 
     const onClose = () => {
@@ -46,25 +43,21 @@ export const GroupManagerView: FC<{}> = (props) => {
 
         if (!groupData || groupData.groupId !== parser.id) return;
 
-        setGroupData((prevValue) => {
-            const newValue = { ...prevValue };
-
-            newValue.groupName = parser.title;
-            newValue.groupDescription = parser.description;
-            newValue.groupState = parser.type;
-            newValue.groupCanMembersDecorate = parser.canMembersDecorate;
-            newValue.groupMembersCount = parser.membersCount;
-
-            return newValue;
-        });
+        setGroupData((previous) => ({
+            ...previous,
+            groupName: parser.title,
+            groupDescription: parser.description,
+            groupState: parser.type,
+            groupCanMembersDecorate: parser.canMembersDecorate,
+            groupMembersCount: parser.membersCount
+        }));
     });
 
     useMessageEvent<GroupSettingsEvent>(GroupSettingsEvent, (event) => {
         const parser = event.getParser();
-
         const groupBadgeParts: GroupBadgePart[] = [];
 
-        parser.badgeParts.forEach((part, id) => {
+        parser.badgeParts.forEach((part) => {
             groupBadgeParts.push(new GroupBadgePart(part.isBase ? GroupBadgePart.BASE : GroupBadgePart.SYMBOL, part.key, part.color, part.position));
         });
 
@@ -84,8 +77,7 @@ export const GroupManagerView: FC<{}> = (props) => {
         });
     });
 
-    useMessageEvent<HabboGroupDeactivatedMessageEvent>(HabboGroupDeactivatedMessageEvent, (event) =>
-    {
+    useMessageEvent<HabboGroupDeactivatedMessageEvent>(HabboGroupDeactivatedMessageEvent, (event) => {
         if (groupData?.groupId !== event.getParser().groupId) return;
 
         setCloseAction(null);
@@ -94,35 +86,38 @@ export const GroupManagerView: FC<{}> = (props) => {
 
     if (!groupData || groupData.groupId <= 0) return null;
 
+    const tabProps = { groupData, setGroupData, setCloseAction };
+
     return (
-        <GroupManagementWindow
-            caption={LocalizeText(`group.edit.tabcaption.${currentTab}`)}
-            description={LocalizeText(`group.edit.tabdesc.${currentTab}`)}
-            headerImageStep={currentTab}
-            tabs={
-                isOwner && (
-                <div className="volt-group-native__tabs">
-                    {TABS.map((tab, index) => (
-                        <button
-                            key={tab}
-                            className={`volt-group-native__tab${currentTab === tab ? ' is-selected' : ''}`}
-                            style={{ left: TAB_RECTS[index][0], width: TAB_RECTS[index][1], paddingLeft: TAB_RECTS[index][2] * 2 }}
-                            type="button"
-                            onClick={() => changeTab(tab)}
-                        >
-                            <GroupText blend="multiply" className="is-static" text={LocalizeText(`group.edit.tab.${tab}`)} textStyle="button_tab" x={0} y={0} />
-                        </button>
-                    ))}
-                </div>
-                )
-            }
-            uniqueKey="group-manager"
-            onClose={onClose}
-        >
-            {currentTab === 1 && <GroupTabIdentityView groupData={groupData} setCloseAction={setCloseAction} setGroupData={setGroupData} />}
-            {currentTab === 2 && <GroupTabBadgeView groupData={groupData} setCloseAction={setCloseAction} setGroupData={setGroupData} skipDefault={true} />}
-            {currentTab === 3 && <GroupTabColorsView groupData={groupData} setCloseAction={setCloseAction} setGroupData={setGroupData} />}
-            {currentTab === 5 && <GroupTabSettingsView groupData={groupData} setCloseAction={setCloseAction} setGroupData={setGroupData} />}
-        </GroupManagementWindow>
+        <GroupAlertContext.Provider value={setAlert}>
+            <VoltCardView aria-label={LocalizeText('group.window.title')} className="volt-group-manager" isResizable={false} role="dialog" uniqueKey="group-manager">
+                <VoltCardHeaderView headerText={LocalizeText('group.window.title')} onCloseClick={onClose} />
+                {isOwner && (
+                    <VoltCardTabsView classNames={['volt-group-manager__tabs']} justifyContent="start">
+                        {TABS.map((tab) => (
+                            <VoltCardTabsItemView key={tab} isActive={currentTab === tab} onClick={() => changeTab(tab)}>
+                                {LocalizeText(`group.edit.tab.${tab}`)}
+                            </VoltCardTabsItemView>
+                        ))}
+                    </VoltCardTabsView>
+                )}
+                <VoltCardContentView className="volt-group-manager__content" overflow="hidden">
+                    <div className="volt-group-manager__head">
+                        <img alt="" draggable={false} src={HEADER_IMAGES[currentTab]} />
+                        <div className="volt-group-manager__head-text">
+                            <div className="volt-group-manager__caption">{LocalizeText(`group.edit.tabcaption.${currentTab}`)}</div>
+                            <div>{LocalizeText(`group.edit.tabdesc.${currentTab}`)}</div>
+                        </div>
+                    </div>
+                    <div className="volt-group-manager__body">
+                        {currentTab === 1 && <GroupManagerIdentityTab {...tabProps} />}
+                        {currentTab === 2 && <GroupManagerBadgeTab {...tabProps} />}
+                        {currentTab === 3 && <GroupManagerColorsTab {...tabProps} />}
+                        {currentTab === 5 && <GroupManagerSettingsTab {...tabProps} />}
+                    </div>
+                </VoltCardContentView>
+            </VoltCardView>
+            {alert && <GroupNativeAlertView alert={alert} onClose={() => setAlert(null)} />}
+        </GroupAlertContext.Provider>
     );
 };

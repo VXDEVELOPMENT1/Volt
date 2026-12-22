@@ -178,12 +178,7 @@ export const BannerProfileView: FC<{}> = () => {
                         <div className="volt-banner-profile__tab-content" role="tabpanel">
                             {tab === 'groups' &&
                                 (userProfile.groups?.length ? (
-                                    <BannerProfileGroups
-                                        groups={userProfile.groups}
-                                        owners={card?.groupOwners ?? []}
-                                        itsMe={isOwnProfile}
-                                        onLeaveGroup={onLeaveGroup}
-                                    />
+                                    <BannerProfileGroups groups={userProfile.groups} onLeaveGroup={onLeaveGroup} />
                                 ) : (
                                     <BannerProfileNoGroups />
                                 ))}

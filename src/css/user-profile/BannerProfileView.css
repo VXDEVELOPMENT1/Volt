@@ -428,9 +428,8 @@
     flex: none;
     flex-direction: column;
     gap: 8px;
-    width: 72px;
-    padding: 2px;
-    overflow-y: auto;
+    padding: 2px 4px 2px 2px;
+    overflow-y: scroll;
 }
 
 .volt-banner-profile__group-tile {
@@ -455,154 +454,16 @@
 .volt-banner-profile__group-panel {
     display: flex;
     flex: 1 1 auto;
-    align-items: flex-start;
-    gap: 16px;
+    flex-direction: column;
     min-width: 0;
     min-height: 0;
-    padding: 12px 14px;
+    padding: 12px 6px 12px 14px;
     border-radius: 10px;
-    background: #e6e6e6;
-    overflow-y: auto;
+    background: #ececec;
+    overflow-y: scroll;
 }
 
-.volt-banner-profile__group-panel > .volt-banner-profile__empty { align-self: stretch; }
-
-.volt-banner-profile__group-side {
-    display: flex;
-    flex: none;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-    width: 150px;
-}
-
-.volt-banner-profile__group-badge {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 96px;
-    height: 96px;
-}
-
-.volt-banner-profile__group-owner {
-    position: relative;
-    display: flex;
-    align-items: center;
-    width: 100%;
-    height: 38px;
-    margin-top: 16px;
-    padding: 0 8px 0 56px;
-    border: 0;
-    border-radius: 6px;
-    background: #fff;
-    text-align: left;
-}
-
-.volt-banner-profile__group-owner:disabled { cursor: default; }
-
-.volt-banner-profile__group-owner-avatar {
-    position: absolute;
-    left: 2px;
-    bottom: 0;
-    width: 50px;
-    height: 58px;
-    overflow: hidden;
-}
-
-.volt-banner-profile__group-owner-avatar .avatar-image { position: absolute; top: -12px; left: -21px; }
-
-.volt-banner-profile__group-owner-name {
-    min-width: 0;
-    overflow: hidden;
-    font-size: 14px;
-    text-decoration: underline;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.volt-banner-profile__group-owner:disabled .volt-banner-profile__group-owner-name { text-decoration: none; }
-
-.volt-banner-profile__group-button {
-    display: flex;
-    flex: none;
-    align-items: center;
-    gap: 8px;
-    width: 100%;
-    min-height: 40px;
-    padding: 4px 10px;
-    border: 0;
-    border-radius: 6px;
-    color: #fff;
-    font-size: 14px;
-    text-align: left;
-}
-
-.volt-banner-profile__group-button img { flex: none; }
-.volt-banner-profile__group-button span { min-width: 0; line-height: 1.2; overflow-wrap: anywhere; }
-.volt-banner-profile__group-button:hover { filter: brightness(1.06); }
-.volt-banner-profile__group-button:disabled { cursor: default; opacity: 0.6; filter: none; }
-.volt-banner-profile__group-button.is-favourite { background: #f07a2c; }
-.volt-banner-profile__group-button.is-room { background: #f98bbb; }
-.volt-banner-profile__group-button.is-forum { background: #37819c; }
-.volt-banner-profile__group-button.is-join { background: #1f8c22; }
-.volt-banner-profile__group-button.is-delete { background: #ec7070; }
-
-.volt-banner-profile__group-manage {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 0;
-    border: 0;
-    background: none;
-    font-size: 14px;
-}
-
-.volt-banner-profile__group-manage span { text-decoration: underline; }
-
-.volt-banner-profile__group-main {
-    display: flex;
-    flex: 1 1 auto;
-    flex-direction: column;
-    gap: 8px;
-    min-width: 0;
-}
-
-.volt-banner-profile__group-name { font-size: 20px; line-height: 1.25; overflow-wrap: anywhere; }
-
-.volt-banner-profile__group-facts {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-}
-
-.volt-banner-profile__group-fact {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-width: 0;
-    min-height: 40px;
-    padding: 4px 10px;
-    border-radius: 6px;
-    background: #fff;
-    font-size: 13px;
-    line-height: 1.25;
-}
-
-.volt-banner-profile__group-fact.is-created { background: #fcc700; }
-.volt-banner-profile__group-fact img { flex: none; }
-.volt-banner-profile__group-fact-links { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
-
-.volt-banner-profile__group-description {
-    min-height: 84px;
-    padding: 10px;
-    border-radius: 6px;
-    background: #fff;
-    font-size: 13px;
-    overflow-wrap: anywhere;
-    white-space: pre-wrap;
-}
-
-.volt-banner-profile__group-note { color: #555; font-size: 13px; }
+.volt-banner-profile__group-panel > .volt-banner-profile__empty { flex: 1 1 auto; }
 
 .volt-banner-profile__friends {
     display: grid;
@@ -784,9 +645,5 @@ html[data-volt-touch='on'] .volt-banner-profile-window {
 
     .volt-banner-profile__groups { flex-direction: column; padding: 8px; }
     .volt-banner-profile__group-list { flex-direction: row; width: auto; overflow-x: auto; overflow-y: visible; }
-    .volt-banner-profile__group-panel { flex-direction: column; align-items: stretch; overflow: visible; }
-    .volt-banner-profile__group-side { width: auto; }
-    .volt-banner-profile__group-facts { grid-template-columns: minmax(0, 1fr); }
-    .volt-banner-profile__group-button { min-height: 44px; }
-    .volt-banner-profile__group-manage { min-height: 44px; }
+    .volt-banner-profile__group-panel { overflow: visible; }
 }
