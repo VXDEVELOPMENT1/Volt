@@ -4,6 +4,7 @@ import { DispatchUiEvent, RoomWidgetUpdateRoomObjectEvent } from '../../../api';
 import { WidgetErrorBoundary } from '../../../common';
 import { usePollSubscriptions, useRoom, useVoltEvent } from '../../../hooks';
 import { AvatarInfoWidgetView } from './avatar-info/AvatarInfoWidgetView';
+import { CinematicCameraView } from './cinematic/CinematicCameraView';
 import { ChatWidgetView } from './chat/ChatWidgetView';
 import { ChatInputView } from './chat-input/ChatInputView';
 import { FurniChooserWidgetView } from './choosers/FurniChooserWidgetView';
@@ -92,6 +93,10 @@ export const RoomWidgetsView: FC<{}> = (props) => {
 
     return (
         <WidgetErrorBoundary name="RoomWidgets">
+            {/* The Wired camera sits right above the room canvas: every room widget and the chat draw over it, except Skip. */}
+            <WidgetErrorBoundary name="CinematicCamera">
+                <CinematicCameraView />
+            </WidgetErrorBoundary>
             <div className="absolute top-0 left-0 pointer-events-none size-full">
                 <PluginAvatarPartsView />
                 <WidgetErrorBoundary name="VariableLeaderboard">

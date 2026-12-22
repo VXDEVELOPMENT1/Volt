@@ -1,5 +1,5 @@
 import { CreateLinkEvent, GetRoomEngine, GetSessionDataManager } from '@volt/renderer';
-import { CSSProperties, FC, PropsWithChildren, ReactNode, useEffect, useRef, useState } from 'react';
+import { CSSProperties, FC, PropsWithChildren, ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
     isWiredVolterStyle,
@@ -17,7 +17,10 @@ import { IsTouchLayout, useVoltLayout } from '../../../api/touch';
 import { isUsingAdvancedSettings } from '../../../api/wired/WiredAdvancedSettings';
 import volterAtlas from '../../../assets/images/wired/volter_shell_atlas.png';
 import { VoltCardContentView, VoltCardView, Text } from '../../../common';
+import { NativeText } from '../../../common/native-text/NativeText';
+import { usePictureText } from '../../../common/native-text/usePictureText';
 import { useWired, useWiredTools } from '../../../hooks';
+import { useThemeLookActive } from '../../../plugins/useThemeLookActive';
 import { WiredBannerCanvas } from './WiredBannerCanvas';
 import { useWiredTouchCollapse, WiredNativeContext } from './WiredNativeContext';
 import { WiredFurniSelectorSection, WiredFurniSelectorView } from './WiredFurniSelectorView';
@@ -29,6 +32,9 @@ import { finalizeWiredVariablePickers } from './WiredVariablePickerHistory';
 
 // The official frame is centred while it is still its 108px minimum height and then grows downwards.
 const WIRED_OPEN_HEIGHT = 108;
+const HEADER_SURFACE_COLOR = 0xcbcbcb;
+// AIR FramePreset takes the header and footer off the list height before they are laid out: only their spacing and splitter count.
+const SCROLL_CHROME_HEIGHT = 17;
 
 export type WiredSaveConfirmation = (confirm: () => void, cancel: () => void) => void;
 
@@ -56,6 +62,8 @@ export interface WiredBaseViewProps {
     showSelection?: boolean;
     /** Children are native sections (WiredSection) that bring their own splitters instead of one padded body. */
     nativeLayout?: boolean;
+    /** AIR allowScrolling: the sections scroll inside a list at most screen height / 1.8 high (WiredUIBuilder.build). */
+    allowScrolling?: boolean;
     /** The action delay section: native frames put it after the furni picks, legacy ones keep it with the body. */
     delay?: ReactNode;
     legacyDelay?: ReactNode;
@@ -78,6 +86,7 @@ export const WiredBaseView: FC<PropsWithChildren<WiredBaseViewProps>> = (props) 
         advancedAlwaysVisible = false,
         selectionPreview = null,
         pickLimit = null,
+        allowScrolling = false,
         showSelection = true,
         nativeLayout = false,
         delay = null,
@@ -89,6 +98,8 @@ export const WiredBaseView: FC<PropsWithChildren<WiredBaseViewProps>> = (props) 
     const [pasteInto, setPasteInto] = useState(false);
     const layout = useVoltLayout();
     const isTouch = IsTouchLayout(layout);
+    const drawsText = usePictureText();
+    const hasThemeLook = useThemeLookActive();
     const { areaSelectionActive, cancelAreaSelection, roomPickCollapsed, setRoomPickCollapsed } = useWiredTouchCollapse();
     const {
         trigger = null,
@@ -123,6 +134,24 @@ export const WiredBaseView: FC<PropsWithChildren<WiredBaseViewProps>> = (props) 
         GetRoomEngine().areaSelectionManager.deactivate();
     };
 
+    const isScrolling = allowScrolling && isNative && !isTouch;
+    const scrollRef = useRef<HTMLDivElement>(null);
+    const scrollContentRef = useRef<HTMLDivElement>(null);
+    const [scrollOverflows, setScrollOverflows] = useState(false);
+
+    useLayoutEffect(() => {
+        const scroll = scrollRef.current;
+        const content = scrollContentRef.current;
+
+        if(!scroll || !content) return;
+
+        const observer = new ResizeObserver(() => setScrollOverflows(content.offsetHeight > scroll.clientHeight));
+
+        observer.observe(scroll);
+        observer.observe(content);
+
+        return () => observer.disconnect();
+    }, [isScrolling]);
     const pendingConfirmation = useRef<object | null>(null);
     // A pending dialog cannot commit into a different editor or a closed editor.
     useEffect(() => () => { pendingConfirmation.current = null; }, [trigger]);
@@ -326,6 +355,20 @@ export const WiredBaseView: FC<PropsWithChildren<WiredBaseViewProps>> = (props) 
         </>
     );
 
+    const scrolledSections = isScrolling ? (
+        <div
+            ref={scrollRef}
+            className={`volt-wired__scroll ${hasThemeLook ? '' : 'has-native-bar'} ${scrollOverflows ? 'is-overflowing' : ''}`}
+            style={{ maxHeight: Math.trunc(globalThis.screen.height / 1.8) - SCROLL_CHROME_HEIGHT }}
+        >
+            <div ref={scrollContentRef} className="volt-wired__scroll-content">
+                {bodySections}
+            </div>
+        </div>
+    ) : (
+        bodySections
+    );
+
     const actionButtons = (
         <div className="flex items-center gap-1 volt-wired__actions">
             <WiredShellButton shellStyle={shellStyle} disabled={!roomSettings.canModify} onClick={() => onSave(false)}>
@@ -370,7 +413,10 @@ export const WiredBaseView: FC<PropsWithChildren<WiredBaseViewProps>> = (props) 
                     )}
                     <div className="volt-wired__summary-copy" style={headerControls ? { flex: 1 } : undefined}>
                         {shellStyle === 'illumina' ? (
-                            <>
+                            drawsText ? <>
+                                <NativeText transparent clipToWindow background={HEADER_SURFACE_COLOR} overrides={{ bold: true }} style={{ marginLeft: -2 }} text={summaryKind.toUpperCase()} textStyle="il_regular" />
+                                <NativeText transparent clipToWindow background={HEADER_SURFACE_COLOR} overrides={{ bold: true, size: 12, color: 0x494949 }} style={{ marginLeft: -2, marginTop: -2 }} text={summaryName.replace(/^ +/, '')} textStyle="il_regular" />
+                            </> : <>
                                 <span className="volt-wired__summary-kind">{summaryKind.toUpperCase()}</span>
                                 <span className="volt-wired__summary-title">{summaryName.replace(/^ +/, '')}</span>
                             </>
@@ -392,10 +438,10 @@ export const WiredBaseView: FC<PropsWithChildren<WiredBaseViewProps>> = (props) 
                         </button>
                     </div>
                 )}
-                <div className="volt-wired__body">
+                <div className={`volt-wired__body ${isScrolling ? 'has-scroll' : ''}`}>
                     {isWiredVolterStyle(shellStyle) && shellStyle !== 'volter' ? (
-                        <WiredVolterBorderView shellStyle={shellStyle}>{bodySections}</WiredVolterBorderView>
-                    ) : bodySections}
+                        <WiredVolterBorderView shellStyle={shellStyle}>{scrolledSections}</WiredVolterBorderView>
+                    ) : scrolledSections}
                     {!isTouch && (
                         <>
                             {!isNative && <div className="volt-wired__divider volt-wired__footer-divider" />}

@@ -257,6 +257,7 @@ const useRoomState = () => {
         const master = canvas.master;
 
         background.tint = roomBackgroundColor.current.color;
+        roomEngine.setRoomBackgroundColor(roomId, roomBackgroundColor.current.color);
         background.width = width;
         background.height = height;
 
@@ -264,7 +265,10 @@ const useRoomState = () => {
         // A white tint is an identity operation; attach only when the mood light changes it.
 
         const updateBackgroundColor = () => {
-            if (roomBackgroundColor.current.updateColor(performance.now())) background.tint = roomBackgroundColor.current.color;
+            if (!roomBackgroundColor.current.updateColor(performance.now())) return;
+
+            background.tint = roomBackgroundColor.current.color;
+            roomEngine.setRoomBackgroundColor(roomId, roomBackgroundColor.current.color);
         };
 
         GetTicker().add(updateBackgroundColor);
