@@ -5,8 +5,8 @@ import { frankStop } from '../../../assets/images/user-profile';
 import { VoltCardHeaderView, VoltCardView } from '../../../common';
 import { useIsUserBlocked, useNotification } from '../../../hooks';
 import { useUserProfileStore } from '../../../state';
-import { GroupsContainerView } from '../GroupsContainerView';
 import { BannerProfileBadges } from './BannerProfileBadges';
+import { BannerProfileGroups } from './BannerProfileGroups';
 import { BannerProfileHeader } from './BannerProfileHeader';
 import { BannerProfileInfo } from './BannerProfileInfo';
 import { BannerProfileFriends, BannerProfileNoGroups, BannerProfileRooms } from './BannerProfileLists';
@@ -178,7 +178,12 @@ export const BannerProfileView: FC<{}> = () => {
                         <div className="volt-banner-profile__tab-content" role="tabpanel">
                             {tab === 'groups' &&
                                 (userProfile.groups?.length ? (
-                                    <GroupsContainerView isTouch={isTouch} groups={userProfile.groups} itsMe={isOwnProfile} onLeaveGroup={onLeaveGroup} />
+                                    <BannerProfileGroups
+                                        groups={userProfile.groups}
+                                        owners={card?.groupOwners ?? []}
+                                        itsMe={isOwnProfile}
+                                        onLeaveGroup={onLeaveGroup}
+                                    />
                                 ) : (
                                     <BannerProfileNoGroups />
                                 ))}

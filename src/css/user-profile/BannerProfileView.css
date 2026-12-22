@@ -391,8 +391,6 @@
     overflow: auto;
 }
 
-.volt-banner-profile__tab-content > .volt-extended-profile-groups { flex: none; margin: 6px auto; font-size: 12px; }
-
 .volt-banner-profile__empty {
     display: flex;
     flex: 1 1 auto;
@@ -416,6 +414,195 @@
 }
 
 .volt-banner-profile__no-groups img { display: block; max-width: 100%; height: auto; image-rendering: pixelated; }
+
+.volt-banner-profile__groups {
+    display: flex;
+    flex: 1 1 auto;
+    gap: 14px;
+    min-height: 0;
+    padding: 8px 8px 8px 12px;
+}
+
+.volt-banner-profile__group-list {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: 8px;
+    width: 72px;
+    padding: 2px;
+    overflow-y: auto;
+}
+
+.volt-banner-profile__group-tile {
+    position: relative;
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 68px;
+    height: 68px;
+    padding: 0;
+    border: 2px solid #c4c4c4;
+    border-radius: 6px;
+    background: #e2e2e2;
+    box-shadow: inset 0 0 0 2px #fff;
+}
+
+.volt-banner-profile__group-tile:hover { background: #ebebeb; }
+.volt-banner-profile__group-tile.is-selected { border-color: #8d8d8d; background: #d2d2d2; }
+.volt-banner-profile__group-star { position: absolute; right: -3px; bottom: -3px; width: 20px; height: 20px; }
+
+.volt-banner-profile__group-panel {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: flex-start;
+    gap: 16px;
+    min-width: 0;
+    min-height: 0;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: #e6e6e6;
+    overflow-y: auto;
+}
+
+.volt-banner-profile__group-panel > .volt-banner-profile__empty { align-self: stretch; }
+
+.volt-banner-profile__group-side {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    width: 150px;
+}
+
+.volt-banner-profile__group-badge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 96px;
+    height: 96px;
+}
+
+.volt-banner-profile__group-owner {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 38px;
+    margin-top: 16px;
+    padding: 0 8px 0 56px;
+    border: 0;
+    border-radius: 6px;
+    background: #fff;
+    text-align: left;
+}
+
+.volt-banner-profile__group-owner:disabled { cursor: default; }
+
+.volt-banner-profile__group-owner-avatar {
+    position: absolute;
+    left: 2px;
+    bottom: 0;
+    width: 50px;
+    height: 58px;
+    overflow: hidden;
+}
+
+.volt-banner-profile__group-owner-avatar .avatar-image { position: absolute; top: -12px; left: -21px; }
+
+.volt-banner-profile__group-owner-name {
+    min-width: 0;
+    overflow: hidden;
+    font-size: 14px;
+    text-decoration: underline;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.volt-banner-profile__group-owner:disabled .volt-banner-profile__group-owner-name { text-decoration: none; }
+
+.volt-banner-profile__group-button {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 40px;
+    padding: 4px 10px;
+    border: 0;
+    border-radius: 6px;
+    color: #fff;
+    font-size: 14px;
+    text-align: left;
+}
+
+.volt-banner-profile__group-button img { flex: none; }
+.volt-banner-profile__group-button span { min-width: 0; line-height: 1.2; overflow-wrap: anywhere; }
+.volt-banner-profile__group-button:hover { filter: brightness(1.06); }
+.volt-banner-profile__group-button:disabled { cursor: default; opacity: 0.6; filter: none; }
+.volt-banner-profile__group-button.is-favourite { background: #f07a2c; }
+.volt-banner-profile__group-button.is-room { background: #f98bbb; }
+.volt-banner-profile__group-button.is-forum { background: #37819c; }
+.volt-banner-profile__group-button.is-join { background: #1f8c22; }
+.volt-banner-profile__group-button.is-delete { background: #ec7070; }
+
+.volt-banner-profile__group-manage {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: 14px;
+}
+
+.volt-banner-profile__group-manage span { text-decoration: underline; }
+
+.volt-banner-profile__group-main {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.volt-banner-profile__group-name { font-size: 20px; line-height: 1.25; overflow-wrap: anywhere; }
+
+.volt-banner-profile__group-facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.volt-banner-profile__group-fact {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    min-height: 40px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: #fff;
+    font-size: 13px;
+    line-height: 1.25;
+}
+
+.volt-banner-profile__group-fact.is-created { background: #fcc700; }
+.volt-banner-profile__group-fact img { flex: none; }
+.volt-banner-profile__group-fact-links { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+
+.volt-banner-profile__group-description {
+    min-height: 84px;
+    padding: 10px;
+    border-radius: 6px;
+    background: #fff;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.volt-banner-profile__group-note { color: #555; font-size: 13px; }
 
 .volt-banner-profile__friends {
     display: grid;
@@ -595,49 +782,11 @@ html[data-volt-touch='on'] .volt-banner-profile-window {
     .volt-banner-profile__blocked { flex-direction: column; gap: 12px; padding: 16px; }
     .volt-banner-profile__blocked-frank { width: 95px; height: auto; }
 
-    .volt-banner-profile__tab-content > .volt-extended-profile-groups { width: auto; margin: 0; padding: 8px; }
-
-    :where(.volt-extended-profile-groups, [class^='volt-extended-profile-groups__'], .volt-profile-group-info, [class^='volt-profile-group-info__']) {
-        position: static;
-        inset: auto;
-        width: auto;
-        height: auto;
-        min-width: 0;
-        max-width: 100%;
-        white-space: normal;
-    }
-
-    .volt-extended-profile-groups { display: grid; gap: 8px; }
-    .volt-extended-profile-groups__list { display: flex; gap: 6px; overflow: auto; padding: 2px; }
-    .volt-extended-profile-groups__item { flex: 0 0 100px; background: none; }
-    .volt-extended-profile-groups__select {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 2px;
-        width: 100%;
-        height: 100%;
-        padding: 4px;
-        border: 1px solid #999;
-        border-radius: 4px;
-        background: #fff;
-        overflow-wrap: anywhere;
-    }
-    .volt-extended-profile-groups__select[aria-pressed='true'] { border-color: #8b6225; background: #ffde97; font-weight: bold; }
-    .volt-extended-profile-groups__select .group-badge { position: static !important; }
-    .volt-extended-profile-groups__details { padding: 10px; }
-    .volt-extended-profile-groups__details::before { content: none; }
-    .volt-extended-profile-groups__empty { display: grid; justify-items: center; gap: 6px; text-align: center; }
-    .volt-extended-profile-groups__empty-image { width: min(100%, 311px); }
-    .volt-extended-profile-groups__browse { display: flex; align-items: center; justify-content: center; gap: 5px; min-height: 44px; }
-    .volt-extended-profile-groups__browse img, .volt-extended-profile-groups__browse span { position: static; white-space: normal; }
-    .volt-profile-group-info { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; background: none; }
-    .volt-profile-group-info__badge { width: 46px; height: 46px; }
-    .volt-profile-group-info__badge .group-badge { width: 40px !important; height: 40px !important; background-size: 40px 40px; }
-    .volt-profile-group-info__name { flex: 1; font-size: 16px; overflow-wrap: anywhere; }
-    .volt-profile-group-info__created, .volt-profile-group-info__description { flex-basis: 100%; font-size: 13px; overflow-wrap: anywhere; }
-    .volt-profile-group-info__description > div { width: auto; padding-bottom: 5px; }
-    .volt-profile-group-info button { flex: 1 1 calc(50% - 6px); min-height: 44px; overflow-wrap: anywhere; }
-    .volt-profile-group-favourite { display: flex; align-items: center; justify-content: center; gap: 5px; width: 100%; min-height: 44px; margin-top: 6px; }
+    .volt-banner-profile__groups { flex-direction: column; padding: 8px; }
+    .volt-banner-profile__group-list { flex-direction: row; width: auto; overflow-x: auto; overflow-y: visible; }
+    .volt-banner-profile__group-panel { flex-direction: column; align-items: stretch; overflow: visible; }
+    .volt-banner-profile__group-side { width: auto; }
+    .volt-banner-profile__group-facts { grid-template-columns: minmax(0, 1fr); }
+    .volt-banner-profile__group-button { min-height: 44px; }
+    .volt-banner-profile__group-manage { min-height: 44px; }
 }
