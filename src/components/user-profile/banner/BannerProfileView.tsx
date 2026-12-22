@@ -9,7 +9,7 @@ import { GroupsContainerView } from '../GroupsContainerView';
 import { BannerProfileBadges } from './BannerProfileBadges';
 import { BannerProfileHeader } from './BannerProfileHeader';
 import { BannerProfileInfo } from './BannerProfileInfo';
-import { BannerProfileFriends, BannerProfileRooms } from './BannerProfileLists';
+import { BannerProfileFriends, BannerProfileNoGroups, BannerProfileRooms } from './BannerProfileLists';
 import { FetchProfileCard, ProfileCard, ProfileMediaType } from './profileCard';
 import '../../../css/user-profile/BannerProfileView.css';
 
@@ -176,9 +176,12 @@ export const BannerProfileView: FC<{}> = () => {
                             ))}
                         </div>
                         <div className="volt-banner-profile__tab-content" role="tabpanel">
-                            {tab === 'groups' && (
-                                <GroupsContainerView isTouch={isTouch} groups={userProfile.groups} itsMe={isOwnProfile} onLeaveGroup={onLeaveGroup} />
-                            )}
+                            {tab === 'groups' &&
+                                (userProfile.groups?.length ? (
+                                    <GroupsContainerView isTouch={isTouch} groups={userProfile.groups} itsMe={isOwnProfile} onLeaveGroup={onLeaveGroup} />
+                                ) : (
+                                    <BannerProfileNoGroups />
+                                ))}
                             {tab === 'friends' && <BannerProfileFriends card={card} loaded={!!current?.loaded} />}
                             {tab === 'rooms' && <BannerProfileRooms card={card} loaded={!!current?.loaded} />}
                         </div>

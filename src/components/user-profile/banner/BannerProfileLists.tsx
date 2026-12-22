@@ -1,5 +1,6 @@
 import { FC } from 'react';
 import { CreateLinkEvent, GetUserProfile, localizeWithFallback } from '../../../api';
+import groupsEmptyImage from '../../../assets/images/user-profile/banner/groups-empty.png';
 import respectIcon from '../../../assets/images/user-profile/banner/respect.png';
 import { LayoutAvatarImageView } from '../../../common';
 import { ProfileCard } from './profileCard';
@@ -15,6 +16,13 @@ const loadingOrFailed = (loaded: boolean) =>
     loaded
         ? localizeWithFallback('profile.banner.unavailable', 'Profil bilgileri şu an yüklenemedi.')
         : localizeWithFallback('profile.banner.loading', 'Yükleniyor...');
+
+export const BannerProfileNoGroups: FC<{}> = () => (
+    <div className="volt-banner-profile__no-groups">
+        <img src={groupsEmptyImage} alt="" draggable={false} />
+        <span>{localizeWithFallback('profile.banner.groups.empty', 'Bu oyuncunun grubu yok')}</span>
+    </div>
+);
 
 export const BannerProfileFriends: FC<BannerProfileListProps> = ({ card, loaded }) => {
     if (!card) return <ListState text={loadingOrFailed(loaded)} />;
